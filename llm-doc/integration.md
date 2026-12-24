@@ -5,7 +5,7 @@
 - Package: `ResumableModule` (the provider of `ResumableService`), `AbstractResumableController` (the four routes). No
   `@Controller`, no global state.
 - `@blackcube/resumablejs`: `ResumableService` — the chunks, the assembly, the preview, the deletion —,
-  `ResumableError`, `cleanFilename`.
+  `ResumableError`, `isRefusal`, `cleanFilename`.
 - `@blackcube/fileprovider`: the temporary system (`@bltmp`), local or S3; the thumbnails (`sharp`); the file type
   icons.
 - Application: builds its `FileProvider`; imports the module once; extends the controller under its path and its
@@ -70,9 +70,9 @@ the class that reads `Authorization` refuses them.
 | `application/json; charset=UTF-8` | `application/json; charset=utf-8` | Express |
 | an exception reaches the error handler of the application | 500 by the filters of the application | this package |
 | 404 for a file without an icon in the folder of the application | the icon of `@blackcube/fileprovider` | `@blackcube/resumablejs` |
-| a chunk number that is no number is cast to 0: `<name>.part0` | `parseInt`: `<name>.partNaN`; the answers are the same | `@blackcube/resumablejs` |
-| `deleteTmpFile` deletes a file in a sub-folder of the temporary storage | refused: 403 | `@blackcube/resumablejs` |
-| `deleteTmpFile` refuses the alias alone (`@bltmp`): 403 | 204, nothing to delete | `@blackcube/resumablejs` |
+
+The rest is the PHP: the statuses, the JSON of the upload, the chunks left in the storage (`<name>.part0` for a chunk
+number that is no number), what a deletion deletes (a file of a sub-folder included) and refuses.
 
 ## Build
 
@@ -97,5 +97,6 @@ local port, on a `FileProvider` of two local folders of a temporary root, asked 
 
 Compared: the status of every answer; under a success, the body and the content type of the upload (the charset
 without its case), the content type, the disposition and the length of a preview, a content as it is stored and an icon
-byte for byte (SHA-1), a thumbnail by its format and its size. A measurement is never edited: the differences above
-are asserted as differences.
+byte for byte (SHA-1), a thumbnail by its format and its size; the files left in the temporary storage after the
+uploads, and whether a file is still there after its deletion. A measurement is never edited: where the answer is not the one of the PHP — the
+table above — the test asserts the difference.

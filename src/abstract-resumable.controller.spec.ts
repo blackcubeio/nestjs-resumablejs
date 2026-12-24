@@ -995,11 +995,9 @@ describe('The routes against the measurement of the PHP', () => {
         expect(Object.keys(measurement.requests).length).toBe(59);
         expect(measurement.requests.uploadFilenameCleanedToNothing.error?.name).toBe('UnableToWriteFile');
         expect(nothing.status).toBe(500);
-        // A chunk number that is no number (`abc`): the PHP casts it to 0 and leaves `part0`, `@blackcube/resumablejs`
-        // reads it with `parseInt` and leaves `partNaN`. The answers are the same, the chunk left behind is not named
-        // the same.
-        expect(compareTrees(tree, measuredTree)).toEqual(['+r-10/zeroth.txt.partNaN', '-r-10/zeroth.txt.part0']);
-        expect(compareTrees(treeAfter, measuredTreeAfter)).toEqual(['+r-10/zeroth.txt.partNaN', '-r-10/zeroth.txt.part0']);
+        // The chunks left behind are the ones of the PHP — `r-10/zeroth.txt.part0` for a chunk number that is no number.
+        expect(compareTrees(tree, measuredTree)).toEqual([]);
+        expect(compareTrees(treeAfter, measuredTreeAfter)).toEqual([]);
         expect(differences).toEqual([]);
     });
 
@@ -1035,14 +1033,7 @@ describe('The routes against the measurement of the PHP', () => {
 
         await app.stop();
 
-        // What `deleteTmpFile` of `@blackcube/resumablejs` decides otherwise than the PHP, the measurement left as it
-        // was taken: the alias alone names no file and nothing is refused, where the PHP refuses it; a file in a
-        // sub-folder of the temporary storage is refused and kept, where the PHP deletes it.
-        expect(differences).toEqual([
-            'deleteAliasAlone: status 204, the PHP 403',
-            'deleteInSubfolder: status 403, the PHP 204',
-            'deleteInSubfolderGone: true, the PHP false',
-        ]);
+        expect(differences).toEqual([]);
     });
 
     /**
