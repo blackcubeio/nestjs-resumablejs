@@ -19,9 +19,12 @@ import {
     Controller,
     type DynamicModule,
     type ExecutionContext,
+    Get,
     type INestApplication,
     Injectable,
     Module,
+    Query,
+    type StreamableFile,
     UseGuards,
 } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
@@ -146,6 +149,15 @@ class RefusingGuard implements CanActivate {
 class UploadController extends AbstractResumableController {
 }
 
+/** An application that routes the preview its own way: the method it overrides carries its own decorators. */
+@Controller('custom')
+class CustomController extends AbstractResumableController {
+    @Get('thumbnail')
+    override preview(@Query('file') name: unknown, @Query('original') original: unknown): Promise<StreamableFile> {
+        return super.preview(name, original);
+    }
+}
+
 /** The module an application provides its `FileProvider` from. */
 @Module({})
 class FilesModule {
@@ -166,6 +178,7 @@ class TestApp {
             ],
             controllers: [
                 UploadController,
+                CustomController,
             ],
         }).compile();
         const application = testingModule.createNestApplication();
@@ -466,6 +479,19 @@ describe('A controller that extends AbstractResumableController', () => {
         })).toEqual([403, 403, 403, 403]);
         expect(await fileProvider.fileExists('@bltmp/guard.txt')).toBe(false);
         expect(await fileProvider.fileExists('@bltmp/guarded.txt')).toBe(true);
+    });
+
+    it('lets the application override a route with its own decorators', async () => {
+        await fileProvider.write('@bltmp/custom.txt', 'CUSTOM');
+
+        const overridden = await app.get('/custom/thumbnail', [['file', '@bltmp/custom.txt']]);
+        const inherited = await app.get('/custom/preview', [['name', '@bltmp/custom.txt']]);
+        const kept = await app.get('/custom', listTestFields(uniqid('custom-'), 'custom.txt', '1'));
+
+        expect(overridden.status).toBe(200);
+        expect(readHeader(overridden, 'content-type')).toBe('image/png');
+        expect(inherited.status).toBe(404);
+        expect(kept.status).toBe(204);
     });
 
     it('answers a name with accents under its UTF-8 bytes, as the PHP writes it', async () => {
