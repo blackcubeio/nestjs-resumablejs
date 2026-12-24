@@ -58,8 +58,8 @@ An empty identifier or an empty filename is not refused: no chunk answers to it,
 | | |
 |---|---|
 | Receives | the query: `name`, the full name of the file, `@bltmp/<name>` |
-| Answers | `204`, the file being there or not |
-| Refuses | `400` without `name`; `403` for a file that is not one of the temporary storage — another alias (`@blfs/…`), no alias, a path that climbs (`@bltmp/../…`), a sub-folder |
+| Answers | `204`, the file being there or not — a file of a sub-folder of the temporary storage is deleted too |
+| Refuses | `400` without `name`; `403` for a name that does not start with `@bltmp/` — another alias (`@blfs/…`), no alias, `@bltmp` alone — and for a path that climbs out of the storage (`@bltmp/../…`) |
 
 ## Guards
 
@@ -92,7 +92,7 @@ export class UploadController extends AbstractResumableController {
 |---|---|---|
 | a field, the chunk or `name` missing | `BadRequestException` | 400 |
 | the file to preview does not exist | `NotFoundException` | 404 |
-| the file to delete is not a temporary file | `ForbiddenException`, with the message of the `ResumableError` of the service | 403 |
+| the file to delete is not in the temporary storage, or its path climbs out of it (`isRefusal` of the service) | `ForbiddenException`, with the message of the error | 403 |
 | anything else the service or the `FileProvider` throws | left to the filters of the application | 500 by default |
 
 ## Differences with the PHP
@@ -106,6 +106,6 @@ Measured against the handlers of `blackcube/resumable` (see [installation.md](in
 | `Content-Type: application/json; charset=UTF-8` | `application/json; charset=utf-8`, by Express |
 | an exception goes to the error handler of the application (a text named as an image, a name cleaned to nothing) | `500`, by the filters of the application |
 | `404` for a file without an icon in the folder of the icons of the application | the icon of `@blackcube/fileprovider` |
-| a chunk number that is no number is chunk 0 (`<name>.part0`) | the same answers, the chunk is stored as `<name>.partNaN` — `@blackcube/resumablejs` |
-| a file in a sub-folder of the temporary storage is deleted, `204` | refused, `403` — `@blackcube/resumablejs` |
-| the alias alone (`name=@bltmp`) is refused, `403` | `204`, nothing to delete — `@blackcube/resumablejs` |
+
+Every other request of the measurement is answered as the PHP answers it, the chunks left in the temporary storage and
+the files a deletion removes included.
