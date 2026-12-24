@@ -4,7 +4,7 @@
  * @link https://www.blackcube.io
  */
 
-import { type IResumableChunk, type IResumableChunkResult, ResumableError, ResumableService } from '@blackcube/resumablejs';
+import { type IResumableChunk, type IResumableChunkResult, isRefusal, ResumableService } from '@blackcube/resumablejs';
 import {
     BadRequestException,
     Body,
@@ -124,7 +124,8 @@ export abstract class AbstractResumableController {
         } catch (error: unknown) {
             let raised = error;
 
-            if (error instanceof ResumableError) {
+            // The two refusals the handler of the PHP catches: outside the temporary storage, a path that climbs out.
+            if (isRefusal(error) === true) {
                 raised = new ForbiddenException(error.message);
             }
 
