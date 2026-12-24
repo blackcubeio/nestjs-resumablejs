@@ -985,16 +985,21 @@ describe('The routes against the measurement of the PHP', () => {
         // A name cleaned to nothing: the PHP lets the `UnableToWriteFile` of the assembly through to the error handler
         // of the application; the error goes to the filters of NestJS here, a 500.
         const nothing = await app.post(UPLOAD_ENDPOINT, listFieldsOf('r-13', '....', '1', '1'), Buffer.from('NOTHING'));
+        const measuredTreeAfter = (measurement.requests.uploadFilenameCleanedToNothingTree.result as string[]).filter((entry) => {
+            return entry !== 'put.txt';
+        });
+        const treeAfter = await listTmp();
 
         await app.stop();
 
+        expect(Object.keys(measurement.requests).length).toBe(59);
         expect(measurement.requests.uploadFilenameCleanedToNothing.error?.name).toBe('UnableToWriteFile');
         expect(nothing.status).toBe(500);
-        expect((await listTmp()).includes('r-13/.part1')).toBe(true);
         // A chunk number that is no number (`abc`): the PHP casts it to 0 and leaves `part0`, `@blackcube/resumablejs`
         // reads it with `parseInt` and leaves `partNaN`. The answers are the same, the chunk left behind is not named
         // the same.
         expect(compareTrees(tree, measuredTree)).toEqual(['+r-10/zeroth.txt.partNaN', '-r-10/zeroth.txt.part0']);
+        expect(compareTrees(treeAfter, measuredTreeAfter)).toEqual(['+r-10/zeroth.txt.partNaN', '-r-10/zeroth.txt.part0']);
         expect(differences).toEqual([]);
     });
 
