@@ -55,6 +55,7 @@ The module, its options and the `FileProvider` of the application: [docs/install
 | [`@blackcube/fileprovider`](https://www.npmjs.com/package/@blackcube/fileprovider) ([GitHub](https://github.com/blackcubeio/nodejs-fileprovider)) | the filesystems under aliases, the thumbnails, the file type icons |
 | [`@blackcube/aurelia-bridge-resumablejs`](https://www.npmjs.com/package/@blackcube/aurelia-bridge-resumablejs) ([GitHub](https://github.com/blackcubeio/aurelia-bridge-resumablejs)) | the client, Aurelia 2 |
 | [`axum-resumablejs`](https://crates.io/crates/axum-resumablejs) ([GitHub](https://github.com/blackcubeio/axum-resumablejs)) | the same routes for an axum application, in Rust |
+| [`blackcube-resumablejs`](https://crates.io/crates/blackcube-resumablejs) ([GitHub](https://github.com/blackcubeio/rust-resumable)) | the service behind those axum routes |
 
 ## Tests
 
